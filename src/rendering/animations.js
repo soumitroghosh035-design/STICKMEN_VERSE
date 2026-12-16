@@ -21,6 +21,10 @@ export function getStickmanPose(animState, t) {
       return { bob: -8, armL: 0.4, armR: -0.4, legL: -1.1, legR: 1.1 };
     case 'jumping':
       return { bob: 8, armL: -2.2, armR: 2.2, legL: -0.45, legR: 0.45 };
+    case 'fighting': {
+      const slash = Math.sin(t * 16) * 1.1;
+      return { bob: 2, armL: -0.6, armR: 1.2 + slash, legL: -0.4, legR: 0.4 };
+    }
     case 'idle':
     default: {
       const breathe = Math.sin(t * 2.5) * 0.08;
@@ -66,12 +70,26 @@ export function drawStickman(ctx, stickman, isSelected = false) {
 
   // Arms
   const armLen = 13;
+  const handRX = x + Math.sin(pose.armR) * armLen;
+  const handRY = shoulderY + 2 + Math.cos(pose.armR) * armLen;
   ctx.beginPath();
   ctx.moveTo(x, shoulderY + 2);
   ctx.lineTo(x + Math.sin(pose.armL) * armLen, shoulderY + 2 + Math.cos(pose.armL) * armLen);
   ctx.moveTo(x, shoulderY + 2);
-  ctx.lineTo(x + Math.sin(pose.armR) * armLen, shoulderY + 2 + Math.cos(pose.armR) * armLen);
+  ctx.lineTo(handRX, handRY);
   ctx.stroke();
+
+  // Equipped weapon
+  if (stickman.weapon) {
+    ctx.save();
+    ctx.strokeStyle = stickman.weapon === 'sword' ? CONFIG.palette.water : CONFIG.palette.danger;
+    ctx.lineWidth = stickman.weapon === 'sword' ? 2 : 3;
+    ctx.beginPath();
+    ctx.moveTo(handRX, handRY);
+    ctx.lineTo(handRX + stickman.facing * 12, handRY - 10);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   // Legs
   const legLen = 18;
@@ -81,6 +99,15 @@ export function drawStickman(ctx, stickman, isSelected = false) {
   ctx.moveTo(x, hipY);
   ctx.lineTo(x + Math.sin(pose.legR) * legLen, hipY + Math.cos(pose.legR) * legLen);
   ctx.stroke();
+
+  // HP bar when injured or fighting
+  if (stickman.hp < stickman.maxHp || stickman.animState === 'fighting') {
+    const pct = Math.max(0, stickman.hp / stickman.maxHp);
+    ctx.fillStyle = '#E5E5E5';
+    ctx.fillRect(x - 12, headY - 12, 24, 3);
+    ctx.fillStyle = pct > 0.4 ? CONFIG.palette.positive : CONFIG.palette.danger;
+    ctx.fillRect(x - 12, headY - 12, Math.round(24 * pct), 3);
+  }
 
   ctx.restore();
 }

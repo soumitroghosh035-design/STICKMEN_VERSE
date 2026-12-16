@@ -22,6 +22,12 @@ export class EventSystem {
         engine.placeObject('coin', x);
       }
       this.eventBus?.emit('world:event', { text: 'Coin rain!', type: 'reward' });
+    } else if (type === 'brawl') {
+      for (let i = 0; i < 3; i++) {
+        const x = Math.round((Math.random() - 0.5) * CONFIG.worldWidth * 0.4);
+        engine.placeObject(i % 2 === 0 ? 'sword' : 'club', x);
+      }
+      this.eventBus?.emit('world:event', { text: 'Weapons dropped — Brawl!', type: 'danger' });
     }
   }
 

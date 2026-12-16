@@ -40,6 +40,11 @@ export class ResourceSystem {
       desc = `${char.name} collected a coin.`;
     } else if (obj.type === 'house') {
       char.needs.energy = Math.min(100, char.needs.energy + 0.4);
+      char.hp = Math.min(char.maxHp, char.hp + 0.2);
+    } else if ((obj.type === 'sword' || obj.type === 'club') && !char.weapon) {
+      char.weapon = obj.type;
+      obj.consumed = true;
+      desc = `${char.name} picked up a ${obj.type}!`;
     }
 
     if (desc) {

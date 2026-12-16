@@ -11,11 +11,13 @@ export class DecisionEngine {
     const hasFood = objects.some((o) => o.type === 'food');
     const hasWater = objects.some((o) => o.type === 'water');
     const hasCoin = objects.some((o) => o.type === 'coin');
+    const hasWeapon = !character.weapon && objects.some((o) => o.type === 'sword' || o.type === 'club');
 
     const resourceScore = Math.max(
       hasFood ? (100 - needs.hunger) * 1.4 : 0,
       hasWater ? (100 - needs.thirst) * 1.4 : 0,
-      hasCoin ? personality.greed * 55 : 0
+      hasCoin ? personality.greed * 55 : 0,
+      hasWeapon ? (personality.bravery + personality.temper) * 45 : 0
     );
 
     const scores = [

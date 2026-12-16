@@ -52,6 +52,13 @@ export class Engine {
     this._running = false;
   }
 
+  seedStarterWorld() {
+    this.spawnBatch(6);
+    this.placeObject('food', -120);
+    this.placeObject('food', 140);
+    this.placeObject('sword', 0);
+  }
+
   start() {
     if (this._running) return;
     this._running = true;
@@ -219,6 +226,7 @@ export class Engine {
     this.decisionEngine.update(this.state.characters, dt, this.state.objects);
     this.physics.update(this.state.characters, dt, this.getGroundY());
     this.interactionSystem.update(this.state.characters, dt, this.state.simTimeSeconds);
+    this.state.population = this.state.characters.length;
     this.resourceSystem.update(this.state.characters, this.state.objects, this.state.simTimeSeconds);
     this.weatherSystem.update(this.state.characters, dt);
     this.eventSystem.update(dt, this);

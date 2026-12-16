@@ -27,6 +27,10 @@ export class Stickman {
     this.memory = new MemoryStore();
     this.relationships = new RelationshipMap();
     this.inventory = { coins: 0 };
+    this.hp = 100;
+    this.maxHp = 100;
+    this.weapon = null; // null | 'sword' | 'club'
+    this.attackCooldown = 0;
     this.socialCooldown = 0;
     this.behaviorState = 'wander';
     this.decisionCooldown = Math.random() * 1.0;

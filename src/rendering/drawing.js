@@ -75,6 +75,13 @@ export function drawWorldObject(ctx, obj) {
     ctx.lineTo(obj.x, obj.y - 46);
     ctx.lineTo(obj.x + 22, obj.y - 28);
     ctx.stroke();
+  } else if (obj.type === 'sword' || obj.type === 'club') {
+    ctx.strokeStyle = obj.type === 'sword' ? CONFIG.palette.water : CONFIG.palette.danger;
+    ctx.lineWidth = obj.type === 'sword' ? 2.5 : 3.5;
+    ctx.beginPath();
+    ctx.moveTo(obj.x - 8, obj.y - 4);
+    ctx.lineTo(obj.x + 8, obj.y - 16);
+    ctx.stroke();
   }
   ctx.restore();
 }

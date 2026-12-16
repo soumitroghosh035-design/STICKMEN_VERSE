@@ -22,6 +22,9 @@ function bootstrap() {
   const btnPlayPause = document.getElementById('btn-play-pause');
   const btnReset = document.getElementById('btn-reset');
   const btnResetView = document.getElementById('btn-reset-view');
+  const btnWorldMenu = document.getElementById('btn-world-menu');
+  const worldMenu = document.getElementById('world-menu');
+  const modeBanner = document.getElementById('mode-banner');
   const btnSave = document.getElementById('btn-save');
   const btnLoad = document.getElementById('btn-load');
   const btnExport = document.getElementById('btn-export');
@@ -54,6 +57,10 @@ function bootstrap() {
       if (statScore) statScore.textContent = String(engine.getModeInfo().score);
       if (statTime) statTime.textContent = formatSimTime(state.simTimeSeconds);
       if (statFps) statFps.textContent = state.fps > 0 ? String(state.fps) : '--';
+      if (modeBanner && state.tickCount % 15 === 0) {
+        const info = engine.getModeInfo();
+        modeBanner.textContent = `${state.mode}: ${info.objective} (${info.result})`;
+      }
       if (state.selectedCharacterId && state.tickCount % 15 === 0) {
         renderInspector(engine.getSelectedCharacter());
       }
@@ -139,6 +146,7 @@ function bootstrap() {
       <div><strong>Name:</strong> ${char.name}</div>
       <div><strong>ID:</strong> ${char.id}</div>
       <div><strong>Trait:</strong> ${char.personality.traitLabel}</div>
+      <div><strong>HP:</strong> ${Math.round(char.hp)}/${char.maxHp} | <strong>Weapon:</strong> ${char.weapon || 'None'}</div>
       <div><strong>Goal:</strong> ${char.behaviorState}</div>
       <div><strong>State:</strong> ${char.animState}</div>
       <div><strong>Pos:</strong> (${Math.round(char.x)}, ${Math.round(char.y)})</div>
@@ -167,10 +175,16 @@ function bootstrap() {
     engine.removeSelectedCharacter();
   });
 
-  document.querySelectorAll('.tool-btn').forEach((btn) => {
+  const toolButtons = document.querySelectorAll('.tool-btn');
+  toolButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       engine.state.activeTool = btn.dataset.tool || 'select';
+      toolButtons.forEach((b) => b.classList.toggle('active', b === btn));
     });
+  });
+
+  btnWorldMenu?.addEventListener('click', () => {
+    if (worldMenu) worldMenu.hidden = !worldMenu.hidden;
   });
 
   document.querySelectorAll('.weather-btn').forEach((btn) => {
@@ -276,6 +290,10 @@ function bootstrap() {
   });
 
   window.addEventListener('resize', () => engine.resizeCanvas());
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => engine.resizeCanvas(), 100);
+  });
+  engine.seedStarterWorld();
   engine.start();
 }
 
