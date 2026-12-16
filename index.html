@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STICKVERSE — Autonomous Stickman Sandbox</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar" aria-label="Simulation header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">●</span>
+        <h1 class="brand-title">STICKVERSE</h1>
+      </div>
+      <div class="top-stats" role="status" aria-live="polite">
+        <label class="stat-chip">Mode:
+          <select id="mode-select" aria-label="Game mode" style="border:0;background:transparent;font-weight:600;color:inherit;">
+            <option value="Sandbox">Sandbox</option>
+            <option value="Survival">Survival</option>
+            <option value="Chaos">Chaos</option>
+            <option value="Challenges">Challenges</option>
+          </select>
+        </label>
+        <span class="stat-chip">Pop: <strong id="stat-pop">0</strong></span>
+        <span class="stat-chip">Score: <strong id="stat-score">0</strong></span>
+        <span class="stat-chip">Time: <strong id="stat-time">00:00</strong></span>
+        <span class="stat-chip">FPS: <strong id="stat-fps">--</strong></span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="left-toolbar" aria-label="Tools">
+        <p class="panel-heading">Tools</p>
+        <div class="tool-list">
+          <button id="btn-spawn-one" type="button" class="control-btn">Spawn +1</button>
+          <button id="btn-spawn-ten" type="button" class="control-btn">Spawn 10</button>
+          <button id="btn-remove-selected" type="button" class="control-btn">Remove Selected</button>
+          <hr style="width:100%;border:0;border-top:1px solid var(--border);margin:4px 0;" />
+          <button type="button" class="control-btn tool-btn" data-tool="select">Select</button>
+          <button type="button" class="control-btn tool-btn" data-tool="food">Place Food</button>
+          <button type="button" class="control-btn tool-btn" data-tool="water">Place Water</button>
+          <button type="button" class="control-btn tool-btn" data-tool="coin">Place Coin</button>
+          <button type="button" class="control-btn tool-btn" data-tool="house">Place House</button>
+          <hr style="width:100%;border:0;border-top:1px solid var(--border);margin:4px 0;" />
+          <button type="button" class="control-btn weather-btn" data-weather="clear">Clear</button>
+          <button type="button" class="control-btn weather-btn" data-weather="rain">Rain</button>
+          <button type="button" class="control-btn weather-btn" data-weather="wind">Wind</button>
+          <button type="button" class="control-btn event-btn" data-event="food_drop">Food Drop</button>
+          <button type="button" class="control-btn event-btn" data-event="coin_rain">Coin Rain</button>
+        </div>
+      </aside>
+
+      <main class="canvas-stage">
+        <canvas id="world-canvas" aria-label="STICKVERSE simulation canvas"></canvas>
+      </main>
+
+      <aside class="right-panel" aria-label="Inspector and events">
+        <p class="panel-heading">Inspector</p>
+        <div id="inspector-body" class="panel-placeholder">Click a stickman to inspect.</div>
+        <p class="panel-heading" style="margin-top:16px;">Event Feed</p>
+        <div id="event-feed" class="event-feed"><div class="panel-placeholder">No events yet.</div></div>
+      </aside>
+    </div>
+
+    <footer class="bottom-controls" aria-label="Simulation playback controls">
+      <button id="btn-mobile-tools" type="button" class="control-btn mobile-only">Tools</button>
+      <button id="btn-play-pause" type="button" class="control-btn">Pause</button>
+      <button id="btn-reset" type="button" class="control-btn">Reset</button>
+      <button id="btn-reset-view" type="button" class="control-btn">Reset View</button>
+      <button id="btn-save" type="button" class="control-btn">Save</button>
+      <button id="btn-load" type="button" class="control-btn">Load</button>
+      <button id="btn-export" type="button" class="control-btn">Export JSON</button>
+      <button id="btn-import" type="button" class="control-btn">Import JSON</button>
+      <button id="btn-mute" type="button" class="control-btn">Mute</button>
+      <input id="import-file" type="file" accept="application/json" style="display:none;" />
+      <span id="sim-status" class="status-text">Running</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

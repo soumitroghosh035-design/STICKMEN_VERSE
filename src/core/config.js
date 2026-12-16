@@ -1,0 +1,22 @@
+export const CONFIG = Object.freeze({
+  version: '0.1.0',
+  fixedTimeStep: 1 / 60,
+  maxFrameDelta: 0.1,
+  defaultPopulation: 10,
+  maxPopulation: 100,
+  worldWidth: 1600,
+  worldHeight: 900,
+  groundRatio: 0.78,
+  palette: Object.freeze({
+    bgMain: '#F7F7F5',
+    inkCharacter: '#171717',
+    surface: '#FFFFFF',
+    border: '#E5E5E5',
+    textMain: '#202020',
+    positive: '#16A34A',
+    danger: '#DC2626',
+    water: '#2563EB',
+    reward: '#EAB308',
+    special: '#9333EA',
+  }),
+});
