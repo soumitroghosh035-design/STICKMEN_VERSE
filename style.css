@@ -287,6 +287,18 @@ body {
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
   }
 
+  .right-panel.open {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 240px;
+    z-index: 20;
+    border-left: 1px solid var(--border);
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.12);
+  }
+
   .top-bar {
     padding: 8px 10px;
     flex-wrap: wrap;

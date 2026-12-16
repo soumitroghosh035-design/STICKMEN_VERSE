@@ -6,7 +6,20 @@ export class ResourceSystem {
     this.eventBus = eventBus;
   }
 
-  update(characters, objects, simTime = 0) {
+  update(characters, objects, simTime = 0, dt = 1 / 60) {
+    for (const obj of objects) {
+      if (obj.type === 'house' && obj.onFire) {
+        obj.fireTimer -= dt;
+        if (obj.fireTimer <= 0) {
+          obj.consumed = true;
+          for (const char of characters) {
+            if (char.insideHouseId === obj.id) char.insideHouseId = null;
+          }
+          this.eventBus?.emit('world:event', { text: 'A house burned down!', type: 'danger' });
+        }
+      }
+    }
+
     for (const char of characters) {
       for (const obj of objects) {
         if (obj.consumed) continue;
@@ -38,9 +51,23 @@ export class ResourceSystem {
       char.needs.fun = Math.min(100, char.needs.fun + 15);
       obj.consumed = true;
       desc = `${char.name} collected a coin.`;
-    } else if (obj.type === 'house') {
-      char.needs.energy = Math.min(100, char.needs.energy + 0.4);
-      char.hp = Math.min(char.maxHp, char.hp + 0.2);
+    } else if (obj.type === 'house' && !obj.onFire) {
+      if (obj.occupants.includes(char.id)) {
+        char.needs.energy = Math.min(100, char.needs.energy + 0.4);
+        char.hp = Math.min(char.maxHp, char.hp + 0.2);
+      } else if (obj.occupants.length < 2) {
+        obj.occupants.push(char.id);
+        char.insideHouseId = obj.id;
+        desc = `${char.name} entered a house (${obj.occupants.length}/2).`;
+      } else {
+        char.isCriminal = true;
+        obj.onFire = true;
+        obj.fireTimer = 8;
+        desc = `${char.name} got jealous and set the house on fire!`;
+        char.memory.add(desc, simTime);
+        this.eventBus?.emit('world:event', { text: desc, type: 'danger', criminalId: char.id });
+        return;
+      }
     } else if ((obj.type === 'sword' || obj.type === 'club') && !char.weapon) {
       char.weapon = obj.type;
       obj.consumed = true;

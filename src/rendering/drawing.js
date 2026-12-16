@@ -67,7 +67,7 @@ export function drawWorldObject(ctx, obj) {
     ctx.arc(obj.x, obj.y - 7, 5, 0, Math.PI * 2);
     ctx.fill();
   } else if (obj.type === 'house') {
-    ctx.strokeStyle = CONFIG.palette.inkCharacter;
+    ctx.strokeStyle = obj.onFire ? CONFIG.palette.danger : CONFIG.palette.inkCharacter;
     ctx.lineWidth = 2;
     ctx.strokeRect(obj.x - 18, obj.y - 28, 36, 28);
     ctx.beginPath();
@@ -75,6 +75,18 @@ export function drawWorldObject(ctx, obj) {
     ctx.lineTo(obj.x, obj.y - 46);
     ctx.lineTo(obj.x + 22, obj.y - 28);
     ctx.stroke();
+    if (obj.onFire) {
+      const flicker = Math.sin(Date.now() * 0.02) * 4;
+      ctx.fillStyle = CONFIG.palette.danger;
+      ctx.beginPath();
+      ctx.moveTo(obj.x - 12, obj.y - 28);
+      ctx.lineTo(obj.x - 4, obj.y - 48 - flicker);
+      ctx.lineTo(obj.x + 4, obj.y - 32);
+      ctx.lineTo(obj.x + 10, obj.y - 50 + flicker);
+      ctx.lineTo(obj.x + 14, obj.y - 28);
+      ctx.closePath();
+      ctx.fill();
+    }
   } else if (obj.type === 'sword' || obj.type === 'club') {
     ctx.strokeStyle = obj.type === 'sword' ? CONFIG.palette.water : CONFIG.palette.danger;
     ctx.lineWidth = obj.type === 'sword' ? 2.5 : 3.5;
@@ -82,6 +94,62 @@ export function drawWorldObject(ctx, obj) {
     ctx.moveTo(obj.x - 8, obj.y - 4);
     ctx.lineTo(obj.x + 8, obj.y - 16);
     ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * Draw the central world Billboard with latest news and wanted criminal portrait.
+ */
+export function drawBillboard(ctx, groundY, state) {
+  const bx = -160;
+  const bw = 180;
+  const bh = 68;
+  const by = groundY - 96;
+
+  ctx.save();
+  // Posts
+  ctx.strokeStyle = CONFIG.palette.inkCharacter;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(bx + 20, by + bh);
+  ctx.lineTo(bx + 20, groundY);
+  ctx.moveTo(bx + bw - 20, by + bh);
+  ctx.lineTo(bx + bw - 20, groundY);
+  ctx.stroke();
+
+  // Board
+  ctx.fillStyle = CONFIG.palette.surface;
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeStyle = CONFIG.palette.inkCharacter;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, bw, bh);
+
+  // Header
+  ctx.fillStyle = CONFIG.palette.inkCharacter;
+  ctx.font = 'bold 9px system-ui, sans-serif';
+  ctx.fillText('STICKVERSE NEWS', bx + 8, by + 13);
+
+  const news = state?.latestNews || 'Peaceful day in STICKVERSE.';
+  ctx.fillStyle = CONFIG.palette.textMain;
+  ctx.font = '9px system-ui, sans-serif';
+  ctx.fillText(news.slice(0, 28), bx + 8, by + 27);
+
+  // Wanted criminal portrait
+  const criminal = (state?.characters || []).find((c) => c.isCriminal);
+  if (criminal) {
+    ctx.fillStyle = CONFIG.palette.danger;
+    ctx.font = 'bold 9px system-ui, sans-serif';
+    ctx.fillText(`WANTED: ${criminal.name}`, bx + 8, by + 44);
+    ctx.strokeStyle = CONFIG.palette.danger;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(bx + bw - 22, by + 46, 8, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#666666';
+    ctx.font = '9px system-ui, sans-serif';
+    ctx.fillText('No active criminals', bx + 8, by + 46);
   }
   ctx.restore();
 }

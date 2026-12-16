@@ -223,11 +223,11 @@ export class Engine {
   update(dt) {
     this.state.simTimeSeconds += dt;
     this.state.tickCount += 1;
-    this.decisionEngine.update(this.state.characters, dt, this.state.objects);
+    this.decisionEngine.update(this.state.characters, dt, this.state.objects, this.state.weather);
     this.physics.update(this.state.characters, dt, this.getGroundY());
     this.interactionSystem.update(this.state.characters, dt, this.state.simTimeSeconds);
     this.state.population = this.state.characters.length;
-    this.resourceSystem.update(this.state.characters, this.state.objects, this.state.simTimeSeconds);
+    this.resourceSystem.update(this.state.characters, this.state.objects, this.state.simTimeSeconds, dt);
     this.weatherSystem.update(this.state.characters, dt);
     this.eventSystem.update(dt, this);
     const activeMode = MODES[this.state.mode] || sandboxMode;

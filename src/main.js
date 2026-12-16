@@ -35,7 +35,9 @@ function bootstrap() {
   const btnSpawnTen = document.getElementById('btn-spawn-ten');
   const btnRemoveSelected = document.getElementById('btn-remove-selected');
   const btnMobileTools = document.getElementById('btn-mobile-tools');
+  const btnMobileInspector = document.getElementById('btn-mobile-inspector');
   const leftToolbar = document.querySelector('.left-toolbar');
+  const rightPanel = document.querySelector('.right-panel');
   const inspectorBody = document.getElementById('inspector-body');
   const eventFeedEl = document.getElementById('event-feed');
   const simStatus = document.getElementById('sim-status');
@@ -48,7 +50,10 @@ function bootstrap() {
   new EventFeed(eventFeedEl, eventBus);
   const sound = new SoundManager();
   eventBus.on('character:spawned', () => sound.playEvent('spawn'));
-  eventBus.on('world:event', (ev) => sound.playEvent(ev?.type));
+  eventBus.on('world:event', (ev) => {
+    sound.playEvent(ev?.type);
+    if (ev?.text) engine.state.latestNews = ev.text;
+  });
   const engine = new Engine({
     canvas,
     eventBus,
@@ -141,12 +146,15 @@ function bootstrap() {
     const memHtml = recentMem.length
       ? recentMem.map((m) => `<div style="font-size:11px;color:#666">• ${m.text}</div>`).join('')
       : '<div style="font-size:11px;color:#666">No memories yet.</div>';
+    const app = char.appearance || {};
     inspectorBody.className = 'inspector-card';
     inspectorBody.innerHTML = `
-      <div><strong>Name:</strong> ${char.name}</div>
+      <div><strong>Name:</strong> ${char.name} ${char.isCriminal ? '<span style="color:#DC2626">(WANTED)</span>' : ''}</div>
       <div><strong>ID:</strong> ${char.id}</div>
       <div><strong>Trait:</strong> ${char.personality.traitLabel}</div>
       <div><strong>HP:</strong> ${Math.round(char.hp)}/${char.maxHp} | <strong>Weapon:</strong> ${char.weapon || 'None'}</div>
+      <div><strong>Coins:</strong> ${char.inventory?.coins || 0} | <strong>House:</strong> ${char.insideHouseId || 'Outside'}</div>
+      <div><strong>Style:</strong> Hat:${app.hat || 'none'}, Hair:${app.hair || 'none'}, Shirt:${app.shirt || 'none'}${app.glasses ? ', Glasses' : ''}${app.mustache ? ', Mustache' : ''}</div>
       <div><strong>Goal:</strong> ${char.behaviorState}</div>
       <div><strong>State:</strong> ${char.animState}</div>
       <div><strong>Pos:</strong> (${Math.round(char.x)}, ${Math.round(char.y)})</div>
@@ -272,7 +280,13 @@ function bootstrap() {
   });
 
   btnMobileTools?.addEventListener('click', () => {
+    rightPanel?.classList.remove('open');
     leftToolbar?.classList.toggle('open');
+  });
+
+  btnMobileInspector?.addEventListener('click', () => {
+    leftToolbar?.classList.remove('open');
+    rightPanel?.classList.toggle('open');
   });
 
   window.addEventListener('keydown', (e) => {

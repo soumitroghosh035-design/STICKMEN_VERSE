@@ -3,6 +3,7 @@ export const BEHAVIOR_STATES = Object.freeze({
   WANDER: 'wander',
   SEEK_SOCIAL: 'seek_social',
   SEEK_RESOURCE: 'seek_resource',
+  SEEK_HOUSE: 'seek_house',
   REST: 'rest',
   CELEBRATE: 'celebrate',
 });

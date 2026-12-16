@@ -11,5 +11,8 @@ export class WorldObject {
     this.y = y;
     this.amount = amount;
     this.consumed = false;
+    this.occupants = [];
+    this.onFire = false;
+    this.fireTimer = 0;
   }
 }

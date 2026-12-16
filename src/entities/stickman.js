@@ -7,7 +7,18 @@ import { RelationshipMap } from '../ai/relationships.js';
  * Autonomous stickman entity with procedural animation state, personality, and needs.
  */
 export class Stickman {
-  constructor({ id, name, x, y, facing = 1, animState = 'idle', animPhase = 0, personality, needs }) {
+  constructor({
+    id,
+    name,
+    x,
+    y,
+    facing = 1,
+    animState = 'idle',
+    animPhase = 0,
+    personality,
+    needs,
+    appearance,
+  }) {
     this.id = id;
     this.name = name;
     this.x = x;
@@ -30,6 +41,16 @@ export class Stickman {
     this.hp = 100;
     this.maxHp = 100;
     this.weapon = null; // null | 'sword' | 'club'
+    this.isCriminal = false;
+    this.insideHouseId = null;
+    this.appearance = appearance || {
+      hat: 'none',
+      hair: 'none',
+      glasses: false,
+      mustache: false,
+      shirt: 'none',
+      shirtColor: '#2563EB',
+    };
     this.attackCooldown = 0;
     this.socialCooldown = 0;
     this.behaviorState = 'wander';

@@ -62,11 +62,74 @@ export function drawStickman(ctx, stickman, isSelected = false) {
   ctx.arc(x, headY, 6, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Torso
-  ctx.beginPath();
-  ctx.moveTo(x, shoulderY - 2);
-  ctx.lineTo(x, hipY);
-  ctx.stroke();
+  // Hair
+  const app = stickman.appearance || {};
+  if (app.hair === 'spiky') {
+    ctx.beginPath();
+    ctx.moveTo(x - 5, headY - 4);
+    ctx.lineTo(x - 2, headY - 10);
+    ctx.lineTo(x, headY - 5);
+    ctx.lineTo(x + 3, headY - 10);
+    ctx.lineTo(x + 5, headY - 4);
+    ctx.stroke();
+  } else if (app.hair === 'bob') {
+    ctx.beginPath();
+    ctx.arc(x, headY - 1, 7, Math.PI, 0);
+    ctx.stroke();
+  }
+
+  // Hat
+  if (app.hat === 'cap') {
+    ctx.fillStyle = CONFIG.palette.inkCharacter;
+    ctx.fillRect(x - 6, headY - 8, 12, 3);
+    ctx.fillRect(x, headY - 6, stickman.facing * 8, 2);
+  } else if (app.hat === 'tophat') {
+    ctx.fillStyle = CONFIG.palette.inkCharacter;
+    ctx.fillRect(x - 7, headY - 7, 14, 2);
+    ctx.fillRect(x - 4, headY - 14, 8, 7);
+  } else if (app.hat === 'crown') {
+    ctx.fillStyle = CONFIG.palette.reward;
+    ctx.beginPath();
+    ctx.moveTo(x - 5, headY - 6);
+    ctx.lineTo(x - 5, headY - 12);
+    ctx.lineTo(x, headY - 8);
+    ctx.lineTo(x + 5, headY - 12);
+    ctx.lineTo(x + 5, headY - 6);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Glasses
+  if (app.glasses) {
+    ctx.fillStyle = CONFIG.palette.inkCharacter;
+    ctx.fillRect(x - 4, headY - 2, 3, 2);
+    ctx.fillRect(x + 1, headY - 2, 3, 2);
+  }
+
+  // Mustache
+  if (app.mustache) {
+    ctx.beginPath();
+    ctx.moveTo(x - 3, headY + 2);
+    ctx.lineTo(x + 3, headY + 2);
+    ctx.stroke();
+  }
+
+  // Torso & Shirt
+  if (app.shirt && app.shirt !== 'none') {
+    ctx.save();
+    ctx.strokeStyle = app.shirtColor || CONFIG.palette.water;
+    ctx.lineWidth = app.shirt === 'shirt' ? 5 : 4;
+    ctx.beginPath();
+    ctx.moveTo(x, shoulderY - 1);
+    ctx.lineTo(x, hipY - 1);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(x, shoulderY - 2);
+    ctx.lineTo(x, hipY);
+    ctx.stroke();
+  }
 
   // Arms
   const armLen = 13;

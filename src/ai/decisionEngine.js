@@ -5,13 +5,15 @@ import { CONFIG } from '../core/config.js';
  * Utility-based autonomous decision engine with cooldowns and target selection.
  */
 export class DecisionEngine {
-  scoreActions(character, allCharacters, objects = []) {
+  scoreActions(character, allCharacters, objects = [], weather = 'clear') {
     const { needs, personality } = character;
     const hasPeers = allCharacters.length > 1;
     const hasFood = objects.some((o) => o.type === 'food');
     const hasWater = objects.some((o) => o.type === 'water');
     const hasCoin = objects.some((o) => o.type === 'coin');
     const hasWeapon = !character.weapon && objects.some((o) => o.type === 'sword' || o.type === 'club');
+    const hasHouse = objects.some((o) => o.type === 'house' && !o.onFire);
+    const badWeather = weather === 'rain' || weather === 'wind' || weather === 'storm';
 
     const resourceScore = Math.max(
       hasFood ? (100 - needs.hunger) * 1.4 : 0,
@@ -21,6 +23,10 @@ export class DecisionEngine {
     );
 
     const scores = [
+      {
+        action: BEHAVIOR_STATES.SEEK_HOUSE,
+        score: badWeather && hasHouse && !character.insideHouseId ? 95 : 0,
+      },
       {
         action: BEHAVIOR_STATES.SEEK_RESOURCE,
         score: resourceScore,
@@ -54,6 +60,15 @@ export class DecisionEngine {
   }
 
   pickTarget(character, action, allCharacters, objects = []) {
+    if (action === BEHAVIOR_STATES.SEEK_HOUSE) {
+      const house = objects.find((o) => o.type === 'house' && !o.onFire);
+      if (house) {
+        character.targetId = house.id;
+        character.targetX = house.x;
+        return;
+      }
+    }
+
     if (action === BEHAVIOR_STATES.SEEK_RESOURCE && objects.length > 0) {
       let bestObj = null;
       let bestDist = Infinity;
@@ -103,12 +118,12 @@ export class DecisionEngine {
     character.targetX = null;
   }
 
-  update(characters, dt, objects = []) {
+  update(characters, dt, objects = [], weather = 'clear') {
     for (const char of characters) {
       char.decisionCooldown = Math.max(0, char.decisionCooldown - dt);
       if (char.decisionCooldown > 0) continue;
 
-      const chosen = this.scoreActions(char, characters, objects);
+      const chosen = this.scoreActions(char, characters, objects, weather);
       char.behaviorState = chosen;
       this.pickTarget(char, chosen, characters, objects);
       char.decisionCooldown = 1.8 + Math.random() * 1.5;

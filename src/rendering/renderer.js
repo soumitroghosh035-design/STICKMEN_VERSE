@@ -1,5 +1,5 @@
 import { CONFIG } from '../core/config.js';
-import { drawGround, drawWorldGrid, drawWorldObject } from './drawing.js';
+import { drawBillboard, drawGround, drawWorldGrid, drawWorldObject } from './drawing.js';
 import { drawStickman } from './animations.js';
 
 /**
@@ -22,6 +22,7 @@ export class Renderer {
     const groundY = Math.floor(CONFIG.worldHeight * (CONFIG.groundRatio - 0.5));
     drawWorldGrid(ctx, CONFIG.worldWidth, CONFIG.worldHeight);
     drawGround(ctx, CONFIG.worldWidth, groundY);
+    drawBillboard(ctx, groundY, state);
 
     if (state && state.objects) {
       for (const obj of state.objects) {
@@ -49,6 +50,24 @@ export class Renderer {
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(x - 6, y + 14);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Screen-space wind streaks
+    if (state && (state.weather === 'wind' || state.weather === 'storm')) {
+      ctx.save();
+      ctx.strokeStyle = '#9CA3AF';
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.5;
+      const offset = (state.tickCount * 11) % 80;
+      for (let y = 30; y < viewportHeight; y += 55) {
+        for (let x = offset - 80; x < viewportWidth + 80; x += 120) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 28, y - 3);
           ctx.stroke();
         }
       }
