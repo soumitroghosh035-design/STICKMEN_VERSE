@@ -40,17 +40,25 @@ export class InteractionSystem {
   fight(a, b, simTime) {
     const attacker = a.weapon ? a : b;
     const defender = attacker === a ? b : a;
-    const dmg = attacker.weapon === 'sword' ? 28 : 20;
+    const baseDmg = attacker.weapon === 'sword' ? 28 : 20;
+    const blocked = defender.weapon && defender.personality.bravery > 0.5;
+    const dmg = blocked ? Math.round(baseDmg * 0.5) : baseDmg;
 
     defender.hp = Math.max(0, defender.hp - dmg);
     attacker.animState = 'fighting';
     attacker.attackCooldown = 1.2;
-    defender.vx = (defender.x >= attacker.x ? 1 : -1) * 140;
+    const awayDir = defender.x >= attacker.x ? 1 : -1;
+    defender.vx = awayDir * (defender.hp < 30 ? 220 : 140);
+    if (defender.hp > 0 && defender.hp < 30) {
+      defender.behaviorState = 'flee';
+    }
 
     attacker.relationships.adjust(defender.id, -25);
     defender.relationships.adjust(attacker.id, -35);
 
-    const desc = `${attacker.name} struck ${defender.name} with a ${attacker.weapon}!`;
+    const desc = blocked
+      ? `${defender.name} blocked ${attacker.name}'s ${attacker.weapon} (${dmg} dmg)!`
+      : `${attacker.name} struck ${defender.name} with a ${attacker.weapon}!`;
     attacker.memory.add(desc, simTime);
     defender.memory.add(desc, simTime);
     this.eventBus?.emit('world:event', { text: desc, type: 'danger' });

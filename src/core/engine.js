@@ -6,11 +6,16 @@ import { Renderer } from '../rendering/renderer.js';
 import { CharacterFactory } from '../entities/characterFactory.js';
 import { PhysicsEngine } from '../physics/physicsEngine.js';
 import { updateNeeds } from '../ai/needs.js';
+import { updateEmotion } from '../ai/emotions.js';
 import { DecisionEngine } from '../ai/decisionEngine.js';
 import { InteractionSystem } from '../systems/interactionSystem.js';
 import { ResourceSystem } from '../systems/resourceSystem.js';
 import { WeatherSystem } from '../systems/weatherSystem.js';
 import { EventSystem } from '../systems/eventSystem.js';
+import { EconomySystem } from '../systems/economySystem.js';
+import { SocietySystem } from '../systems/societySystem.js';
+import { CrimeSystem } from '../systems/crimeSystem.js';
+import { ConspiracySystem } from '../systems/conspiracySystem.js';
 import { WorldObject } from '../entities/object.js';
 import { ScoringSystem } from '../gameplay/scoring.js';
 import { AchievementTracker } from '../gameplay/achievements.js';
@@ -46,6 +51,10 @@ export class Engine {
     this.resourceSystem = new ResourceSystem(this.eventBus);
     this.weatherSystem = new WeatherSystem(this.eventBus);
     this.eventSystem = new EventSystem(this.eventBus);
+    this.economySystem = new EconomySystem(this.eventBus);
+    this.societySystem = new SocietySystem();
+    this.crimeSystem = new CrimeSystem(this.eventBus);
+    this.conspiracySystem = new ConspiracySystem(this.eventBus);
     this.scoring = new ScoringSystem();
     this.achievements = new AchievementTracker();
     this._rafId = null;
@@ -186,7 +195,7 @@ export class Engine {
   }
 
   setWeather(type) {
-    this.weatherSystem.setWeather(type);
+    this.weatherSystem.setWeather(type, this.state.characters);
     this.state.weather = this.weatherSystem.current;
   }
 
@@ -209,6 +218,32 @@ export class Engine {
     );
   }
 
+  togglePossessSelected() {
+    if (this.state.possessedCharacterId) {
+      this.state.possessedCharacterId = null;
+      return false;
+    }
+    const sel = this.getSelectedCharacter();
+    if (!sel) return false;
+    this.state.possessedCharacterId = sel.id;
+    return true;
+  }
+
+  possessedSteal() {
+    const thief = this.state.characters.find((c) => c.id === this.state.possessedCharacterId);
+    if (!thief) return false;
+    const victim = this.state.characters.find(
+      (c) => c.id !== thief.id && Math.abs(c.x - thief.x) <= 40
+    );
+    if (!victim) return false;
+    if ((victim.inventory?.coins || 0) > 0) {
+      victim.inventory.coins -= 1;
+      thief.inventory.coins += 1;
+    }
+    this.crimeSystem.reportTheft(thief, victim, this.state.characters, this.state.simTimeSeconds);
+    return true;
+  }
+
   resizeCanvas() {
     const parent = this.canvas.parentElement;
     if (!parent) return;
@@ -228,6 +263,11 @@ export class Engine {
     this.interactionSystem.update(this.state.characters, dt, this.state.simTimeSeconds);
     this.state.population = this.state.characters.length;
     this.resourceSystem.update(this.state.characters, this.state.objects, this.state.simTimeSeconds, dt);
+    this.economySystem.update(this.state.characters, this.state.objects, dt, this.state.simTimeSeconds);
+    this.societySystem.update(this.state.characters, dt);
+    this.crimeSystem.update(this.state.characters, dt, this.state.simTimeSeconds);
+    this.conspiracySystem.update(this, dt, this.state.simTimeSeconds);
+    this.state.gini = this.societySystem.gini;
     this.weatherSystem.update(this.state.characters, dt);
     this.eventSystem.update(dt, this);
     const activeMode = MODES[this.state.mode] || sandboxMode;
@@ -236,6 +276,7 @@ export class Engine {
     this.achievements.update(this.state, scoreData, this.eventBus);
     for (const char of this.state.characters) {
       updateNeeds(char.needs, char.personality, dt);
+      updateEmotion(char, dt, this.state.weather);
       char.updateAnimation(dt);
     }
   }

@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/config.js';
+import { EMOTIONS } from '../ai/emotions.js';
 
 /**
  * Compute procedural limb angles (in radians) for a given animation state.
@@ -113,6 +114,33 @@ export function drawStickman(ctx, stickman, isSelected = false) {
     ctx.lineTo(x + 3, headY + 2);
     ctx.stroke();
   }
+
+  // Expressive face & overlay mark (Stage 2)
+  const emo = stickman.emotionState?.current || EMOTIONS.HAPPY;
+  if (!app.glasses) {
+    ctx.fillStyle = CONFIG.palette.inkCharacter;
+    ctx.fillRect(x - 3, headY - 2, 1.5, 1.5);
+    ctx.fillRect(x + 1.5, headY - 2, 1.5, 1.5);
+  }
+  ctx.save();
+  ctx.font = '8px system-ui, sans-serif';
+  if (emo === EMOTIONS.ANGRY) {
+    ctx.fillStyle = CONFIG.palette.danger;
+    ctx.fillText('💢', x + 7, headY - 6);
+  } else if (emo === EMOTIONS.TIRED) {
+    ctx.fillStyle = CONFIG.palette.textMain;
+    ctx.fillText('Z', x + 7, headY - 6);
+  } else if (emo === EMOTIONS.IN_LOVE) {
+    ctx.fillStyle = CONFIG.palette.danger;
+    ctx.fillText('♥', x + 7, headY - 6);
+  } else if (emo === EMOTIONS.JEALOUS) {
+    ctx.fillStyle = CONFIG.palette.positive;
+    ctx.fillText('~', x + 7, headY - 6);
+  } else if (emo === EMOTIONS.SCARED || emo === EMOTIONS.THIRSTY) {
+    ctx.fillStyle = CONFIG.palette.water;
+    ctx.fillText('💧', x + 7, headY - 6);
+  }
+  ctx.restore();
 
   // Torso & Shirt
   if (app.shirt && app.shirt !== 'none') {

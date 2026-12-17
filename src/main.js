@@ -34,6 +34,7 @@ function bootstrap() {
   const btnSpawnOne = document.getElementById('btn-spawn-one');
   const btnSpawnTen = document.getElementById('btn-spawn-ten');
   const btnRemoveSelected = document.getElementById('btn-remove-selected');
+  const btnPossess = document.getElementById('btn-possess');
   const btnMobileTools = document.getElementById('btn-mobile-tools');
   const btnMobileInspector = document.getElementById('btn-mobile-inspector');
   const leftToolbar = document.querySelector('.left-toolbar');
@@ -151,9 +152,10 @@ function bootstrap() {
     inspectorBody.innerHTML = `
       <div><strong>Name:</strong> ${char.name} ${char.isCriminal ? '<span style="color:#DC2626">(WANTED)</span>' : ''}</div>
       <div><strong>ID:</strong> ${char.id}</div>
-      <div><strong>Trait:</strong> ${char.personality.traitLabel}</div>
+      <div><strong>Trait:</strong> ${char.personality.traitLabel} | <strong>Mood:</strong> ${char.emotionState?.current || 'happy'}</div>
+      <div><strong>Tier:</strong> ${char.tier || 'Citizen'} | <strong>Resentment:</strong> ${char.resentment || 0}%</div>
       <div><strong>HP:</strong> ${Math.round(char.hp)}/${char.maxHp} | <strong>Weapon:</strong> ${char.weapon || 'None'}</div>
-      <div><strong>Coins:</strong> ${char.inventory?.coins || 0} | <strong>House:</strong> ${char.insideHouseId || 'Outside'}</div>
+      <div><strong>Coins:</strong> ${char.inventory?.coins || 0} | <strong>House:</strong> ${char.insideHouseId || 'Outside'} | <strong>Partner:</strong> ${char.partnerId || 'None'}</div>
       <div><strong>Style:</strong> Hat:${app.hat || 'none'}, Hair:${app.hair || 'none'}, Shirt:${app.shirt || 'none'}${app.glasses ? ', Glasses' : ''}${app.mustache ? ', Mustache' : ''}</div>
       <div><strong>Goal:</strong> ${char.behaviorState}</div>
       <div><strong>State:</strong> ${char.animState}</div>
@@ -181,6 +183,11 @@ function bootstrap() {
 
   btnRemoveSelected?.addEventListener('click', () => {
     engine.removeSelectedCharacter();
+  });
+
+  btnPossess?.addEventListener('click', () => {
+    const active = engine.togglePossessSelected();
+    btnPossess.textContent = active ? 'Release Possess' : 'Possess Selected';
   });
 
   const toolButtons = document.querySelectorAll('.tool-btn');
@@ -300,6 +307,22 @@ function bootstrap() {
       engine.camera.zoomBy(1.15, canvas.clientWidth / 2, canvas.clientHeight / 2, canvas.clientWidth, canvas.clientHeight);
     } else if (e.key === '-') {
       engine.camera.zoomBy(0.87, canvas.clientWidth / 2, canvas.clientHeight / 2, canvas.clientWidth, canvas.clientHeight);
+    } else if (e.key === 'e' || e.key === 'E') {
+      engine.possessedSteal();
+    } else if (engine.state.possessedCharacterId) {
+      const p = engine.state.characters.find((c) => c.id === engine.state.possessedCharacterId);
+      if (p) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          p.vx = -120;
+          p.facing = -1;
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          p.vx = 120;
+          p.facing = 1;
+        } else if ((e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && p.isGrounded) {
+          p.vy = -320;
+          p.isGrounded = false;
+        }
+      }
     }
   });
 
